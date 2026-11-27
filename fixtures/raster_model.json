@@ -1,0 +1,250 @@
+{
+  "grid": {
+    "shape": [
+      7,
+      9
+    ],
+    "channels": 1,
+    "origin": [
+      701,
+      812
+    ],
+    "resolution": [
+      2,
+      2
+    ]
+  },
+  "tiles": {
+    "north": {
+      "extent": [
+        0,
+        4,
+        0,
+        6
+      ],
+      "seed": 545,
+      "void": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          5
+        ]
+      ]
+    },
+    "east": {
+      "extent": [
+        0,
+        4,
+        5,
+        9
+      ],
+      "seed": 545,
+      "void": [
+        [
+          2,
+          5
+        ]
+      ]
+    },
+    "south": {
+      "extent": [
+        4,
+        7,
+        0,
+        5
+      ],
+      "seed": 545,
+      "void": []
+    },
+    "late": {
+      "extent": [
+        4,
+        7,
+        5,
+        9
+      ],
+      "seed": 545,
+      "void": [
+        [
+          5,
+          6
+        ]
+      ]
+    }
+  },
+  "arrivals": [
+    [
+      "north",
+      "east",
+      "south"
+    ],
+    [
+      "late"
+    ]
+  ],
+  "nodes": [
+    {
+      "name": "detail",
+      "op": "conv2d",
+      "from": [
+        "raster"
+      ],
+      "kernel": [
+        [
+          1,
+          -1,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          -1
+        ]
+      ],
+      "padding": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "stride": [
+        1,
+        1
+      ],
+      "dilation": [
+        1,
+        1
+      ],
+      "void_fill": 0.0
+    },
+    {
+      "name": "coarse",
+      "op": "avg_pool",
+      "from": [
+        "raster"
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "padding": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "stride": [
+        2,
+        2
+      ],
+      "phase": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "up",
+      "op": "resample",
+      "from": [
+        "coarse"
+      ],
+      "grid_like": "detail",
+      "mode": "bilinear"
+    },
+    {
+      "name": "join",
+      "op": "add",
+      "from": [
+        "detail",
+        "up"
+      ]
+    },
+    {
+      "name": "mean",
+      "op": "global_mean",
+      "from": [
+        "raster"
+      ]
+    },
+    {
+      "name": "gate",
+      "op": "gate",
+      "from": [
+        "join",
+        "mean"
+      ],
+      "scale": 0.125
+    }
+  ],
+  "reads": [
+    {
+      "output": "detail",
+      "extent": [
+        0,
+        3,
+        3,
+        7
+      ]
+    },
+    {
+      "output": "join",
+      "extent": [
+        3,
+        6,
+        5,
+        8
+      ]
+    },
+    {
+      "output": "gate",
+      "extent": [
+        0,
+        3,
+        3,
+        7
+      ]
+    },
+    {
+      "output": "gate",
+      "extent": [
+        5,
+        7,
+        7,
+        9
+      ]
+    }
+  ],
+  "alternate": {
+    "edit": {
+      "name": "coarse",
+      "phase": [
+        1,
+        0
+      ]
+    },
+    "reads": [
+      "join",
+      "gate"
+    ]
+  },
+  "load": {
+    "shape": [
+      2049,
+      3073
+    ],
+    "tile": [
+      64,
+      64
+    ],
+    "workspace_bytes": 3290000,
+    "channels": 4
+  }
+}
